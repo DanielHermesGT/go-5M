@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: dgo-postgres
+    environment:
+      POSTGRES_USER: dgo
+      POSTGRES_PASSWORD: dgo
+      POSTGRES_DB: dgo
+    ports:
+      - "5432:5432"
+    volumes:
+      - dgo-pgdata:/var/lib/postgresql/data
+      # roda o schema só na primeira vez, quando o volume ainda está vazio
+      - ./internal/store/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dgo -d dgo"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  dgo-pgdata:
