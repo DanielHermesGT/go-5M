@@ -6,5 +6,8 @@ sql:
     gen:
       go:
         package: "store"
-        out: "store"
-        sql_package: "database/sql"
+        out: "."
+        sql_package: "pgx/v5"
+        overrides:
+          - db_type: "date"
+            go_type: "time.Time"

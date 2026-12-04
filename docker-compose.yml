@@ -1,16 +1,19 @@
 services:
   postgres:
     image: postgres:16
-    container_name: dgo-postgres
+    container_name: dgo2-postgres
     environment:
       POSTGRES_USER: dgo
       POSTGRES_PASSWORD: dgo
       POSTGRES_DB: dgo
     ports:
       - "5432:5432"
+    # shared_buffers: memória do PostgreSQL para as páginas da tabela (padrão 128 MB).
+    # Com 1 GB, a carga de ~400 MB não precisa ficar gravando páginas no meio do caminho.
+    command: postgres -c shared_buffers=1GB
     volumes:
-      - dgo-pgdata:/var/lib/postgresql/data
-      # roda o schema só na primeira vez, quando o volume ainda está vazio
+      - dgo2-pgdata:/var/lib/postgresql/data
+      # cria a tabela só na primeira vez, quando o volume ainda está vazio
       - ./internal/store/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U dgo -d dgo"]
@@ -19,4 +22,4 @@ services:
       retries: 15
 
 volumes:
-  dgo-pgdata:
+  dgo2-pgdata:

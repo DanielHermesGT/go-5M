@@ -1,4 +1,4 @@
-module d-go-5m
+module go5m
 
 go 1.27.4
 

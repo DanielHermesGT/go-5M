@@ -21,7 +21,7 @@ $sobrenomesEmail = $sobrenomes | ForEach-Object { Remover-Acento $_ }
 
 $rnd = [System.Random]::new()
 $caminho = Join-Path $PWD $Saida
-$sw = [System.IO.StreamWriter]::new($caminho, $false, [System.Text.UTF8Encoding]::new($true))
+$sw = [System.IO.StreamWriter]::new($caminho, $false, [System.Text.UTF8Encoding]::new($false))
 $sw.WriteLine('nome,data_nascimento,profissao,email')
 
 $sb = [System.Text.StringBuilder]::new()
