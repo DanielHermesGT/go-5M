@@ -25,6 +25,7 @@ func main() {
 		panic(err)
 	}
 	cfg.MaxConns = int32(nW)
+	cfg.MinConns = int32(nW) // conexões quentes
 	cfg.ConnConfig.RuntimeParams["synchronous_commit"] = "off"
 
 	pool, err := pgxpool.NewWithConfig(ctx, cfg)
