@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: dgo2-postgres
+    environment:
+      POSTGRES_USER: dgo
+      POSTGRES_PASSWORD: dgo
+      POSTGRES_DB: dgo
+    ports:
+      - "5432:5432"
+    # Com 1 GB, a carga de ~400 MB não precisa ficar gravando páginas no meio do caminho.
+    command:
+      #equivale a postgres -c shared_buffers=2GB -c max_wal_size=8GB ...
+      - "postgres"
+      - "-c"
+      - "shared_buffers=2GB"
+      # Guarda até 2 GB das páginas da tabela na RAM.”
+      # Se a carga cabe na memória, ele escreve menos no disco o tempo todo.
+      # É o cache interno do Postgres — não é WAL
+      #  cache de paginas do postgres na RAM, dados quentes ficam na memoria
+      # -------------
+
+      # WAL e checkpoint (só importa de verdade em tabela LOGGED)
+      # Se a tabela for UNLOGGED, quase não gera WAL de dados → esses knobs ajudam pouco na carga.
+      # Se for LOGGED, eles importam muito.
+      - "-c"
+      - "max_wal_size=8GB"
+      # faixa de tamanho do WAL (Write-Ahead Log).
+      # Postgres escreve mudanças no WAL antes (em tabelas LOGGED)
+      # de tempos em tempos faz checkpoint (sincroniza páginas sujas no disco e recicla WAL)
+      # max_wal_size alto = checkpoint menos frequente por pressão de tamanho
+
+      - "-c"
+      - "min_wal_size=2GB"
+      #  min_wal_size alto = mantém mais segmentos pré-alocados, menos criar/apagar arquivos WAL
+      - "-c"
+      - "checkpoint_timeout=30min"
+      - "-c"
+      - "checkpoint_completion_target=0.9"
+      - "-c"
+      - "wal_buffers=128MB"
+      - "-c"
+      - "wal_compression=lz4"
+      - "-c"
+      - "maintenance_work_mem=1GB"
+    volumes:
+      - dgo2-pgdata:/var/lib/postgresql/data
+      - ./internal/store/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dgo -d dgo"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  dgo2-pgdata:

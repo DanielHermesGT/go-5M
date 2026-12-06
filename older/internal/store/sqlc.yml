@@ -1,0 +1,13 @@
+version: "2"
+sql:
+  - engine: "postgresql"
+    queries: "query.sql"
+    schema: "schema.sql"
+    gen:
+      go:
+        package: "store"
+        out: "."
+        sql_package: "pgx/v5"
+        overrides:
+          - db_type: "date"
+            go_type: "time.Time"
