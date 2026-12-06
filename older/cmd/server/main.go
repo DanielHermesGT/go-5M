@@ -43,6 +43,10 @@ func main() {
 	// A capacidade é em lotes: 2 lotes por worker (cada lote tem utils.BatchSize registros).
 	r := make(chan []model.Register, 2*nW)
 
+	info, err := f.Stat()
+	if err != nil {
+		panic(err)
+	}
 	go func() {
 		defer close(r)
 		utils.Read(ctx, f, info.Size(), r)
